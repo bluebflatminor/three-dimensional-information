@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Does 3D Molecular Geometry Improve Out-of-Distribution Odor Mixture Prediction? A Pre-Registered Benchmark</title>
+<title>Which Molecular Representations Support Out-of-Distribution Odor Mixture Prediction? A Pre-Registered Benchmark</title>
 <style>
   :root {
     --bg: #f8f9fa;
@@ -164,25 +164,25 @@
 <body>
 <main>
   <p class="sans meta-tag">Postdoctoral Research Proposal · Pre-Registered Protocol Draft</p>
-  <h1>Does 3D molecular geometry improve out-of-distribution odor mixture prediction?</h1>
+  <h1>Which molecular representations support out-of-distribution odor mixture prediction? A pre-registered test of 3D geometry</h1>
 
   <div class="callout">
     <strong>Pre-registration status:</strong> Protocol draft for discussion with a prospective host laboratory. No experiments have been run. Thresholds marked <span class="blank">&nbsp;&nbsp;&nbsp;</span> will be locked in an open pre-registration (OSF/GitHub) with the host prior to touching held-out test partitions.
   </div>
 
   <p class="lede">
-    Machine learning models now predict single-molecule odor descriptors reliably and are beginning to model multi-component mixtures. On single molecules, 3D equivariant models roughly match 2D molecular graphs. Yet no benchmark has cleanly isolated 3D conformer geometry from 2D graph topology under an identical mixture-aggregation architecture, matched parameter budgets, and strict mixture-level splits. This proposal sets up a falsifiable test designed so the geometry hypothesis can fail cleanly.
+    Machine learning models now predict single-molecule odor descriptors reliably and are beginning to model multi-component mixtures. On single molecules, 3D equivariant models roughly match 2D molecular graphs. Yet no benchmark has cleanly isolated which molecular input representations—tabular descriptors, flat token sequences, 2D graphs, 3D conformers, or computed spectra—survive compositional generalization under an identical mixture-aggregation architecture, matched parameter budgets, and strict mixture-level splits. This proposal sets up a falsifiable test with 3D conformer geometry as the primary hypothesis under evaluation.
   </p>
 
   <h2>1. Research Question &amp; Motivation</h2>
   <p>
-    <strong>Primary question:</strong> On strictly held-out odor mixtures, does an equivariant model operating on 3D molecular conformers outperform the strongest 2D graph and physicochemical baselines when the mixture pooling function, pair-comparison head, concentration weighting, and tuning budget are held identical?
+    <strong>Primary question:</strong> On strictly held-out odor mixtures, which molecular representation yields the strongest out-of-distribution generalization—and specifically, does an equivariant model operating on 3D molecular conformers outperform the strongest 2D graph and physicochemical baselines when the mixture pooling function, pair-comparison head, concentration weighting, and tuning budget are held identical?
   </p>
   <p>
-    <strong>Why it matters:</strong> Across molecular machine learning, spatial geometry is widely assumed to carry richer inductive bias than topological graphs or flat token strings. Olfaction provides an ideal testbed: peripheral receptors recognize three-dimensional steric and electrostatic complementarity, odor coding is combinatorial, and mixture similarity requires composing unseen combinations of known and novel ligands.
+    <strong>Why it matters:</strong> Across molecular machine learning, spatial geometry is widely assumed to carry richer inductive bias than topological graphs or flat token strings. Olfaction provides a contained testbed: peripheral receptors recognize three-dimensional steric and electrostatic complementarity, odor coding is combinatorial, and mixture similarity requires composing unseen combinations of known and novel ligands.
   </p>
   <p>
-    <strong>Value of a null result:</strong> Either outcome advances the field. A statistically robust positive gain establishes that 3D conformer geometry solves compositional bottlenecks missed by 2D graphs; a bounded null result saves the community from unnecessary conformational compute and redirects mixture modeling toward receptor priors, vapor-phase thermodynamics, and concentration dynamics.
+    <strong>Value of a null result:</strong> Either outcome narrows the design space. A statistically robust gain establishes where 3D conformer geometry aids compositional generalization beyond 2D graphs; a bounded null result avoids unnecessary conformational compute and redirects mixture modeling toward receptor priors, vapor-phase thermodynamics, and concentration dynamics.
   </p>
   <p>
     <strong>Evaluation regimes:</strong> We evaluate mixture composition under two complementary readouts: (1) a <em>supervised pair-comparison head</em> trained on mixture similarity labels (primary benchmark), and (2) a <em>zero-shot compositional probe</em> using frozen single-molecule representations aggregated without mixture-level supervision, preventing a high-capacity comparison MLP from masking representational differences on small datasets.
@@ -190,19 +190,19 @@
 
   <h2>2. State of the Field &amp; Specific Gap</h2>
   <ul>
-    <li><strong>2D graph mixture baselines:</strong> The Principal Odor Map (POM) established perceptual embeddings for single molecules, and <em>POMMix</em> (Tom et al., 2025) extended this to mixtures using 2D graph embeddings, attention pooling, and a symmetric similarity head. <em>AROMMA</em> (Kang et al., 2026) unified single-molecule and mixture embeddings across fragmented datasets, explicitly noting in Section 1 that incorporating 3D-aware molecular representations remains an open direction.</li>
-    <li><strong>3D &amp; physics-inspired approaches:</strong> <em>DeepNose</em> (2024) demonstrated 3D equivariant convolutions on single-molecule percepts and stereoisomers—and noted mixture extension in principle—without benchmarking held-out mixture similarity against matched 2D baselines. <em>ScentGen</em> (2026) combined 1D, 2D, and 3D (EGNN) encoders via a mixture-of-experts router for single-molecule text generation rather than isolating 3D's marginal contribution on mixtures. <em>PhysSim</em> (2026) projected molecular descriptors into an abstract latent 3D particle simulation, yielding marginal gains over attention-pooled 2D graphs without testing true atomic conformer geometry.</li>
+    <li><strong>2D graph mixture baselines:</strong> The Principal Odor Map (POM) established perceptual embeddings for single molecules, and <em>POMMix</em> (Tom et al., 2025) extended this to mixtures using 2D graph embeddings, attention pooling, and a symmetric similarity head. <em>AROMMA</em> (Kang et al., 2026) unified single-molecule and mixture embeddings across fragmented datasets, noting in Section 1 that incorporating 3D-aware molecular representations remains an open direction.</li>
+    <li><strong>3D &amp; physics-inspired approaches:</strong> <em>DeepNose</em> (2024) demonstrated 3D equivariant convolutions on single-molecule percepts and stereoisomers—and noted mixture extension in principle—without benchmarking held-out mixture similarity against matched 2D baselines. <em>ScentGen</em> (2026) combined 1D, 2D, and 3D (EGNN) encoders via a mixture-of-experts router for single-molecule text generation rather than isolating 3D's marginal contribution on mixtures. <em>PhysSim</em> (2026) projected molecular descriptors into an abstract latent 3D particle simulation, yielding marginal gains over attention-pooled 2D graphs without testing atomic conformer geometry.</li>
     <li><strong>Representation vs. head confounds:</strong> Dong, Wang, and Tewari (2026) showed that XGBoost trained on frozen 2D graph embeddings with explicit symmetric pair features matches deep end-to-end mixture models (Pearson <em>r</em> = 0.786 vs. 0.779). However, standard random splits allow identical mixtures or heavily overlapping component sets to recur across partitions, inflating apparent generalization.</li>
   </ul>
   <p>
-    <strong>The gap:</strong> No study has run a controlled, parameter-matched ablation swapping only molecular representation (1D &rarr; 2D &rarr; 3D) while fixing the permutation-invariant set pooling, concentration handling, comparison head, and strict out-of-distribution mixture splits.
+    <strong>The gap:</strong> No study has run a controlled, parameter-matched ablation swapping only molecular representation (descriptors &rarr; 1D &rarr; 2D &rarr; 3D &rarr; spectra) while fixing the permutation-invariant set pooling, concentration handling, comparison head, and strict out-of-distribution mixture splits.
   </p>
 
   <h2>3. Experimental Design</h2>
 
   <h3>3.1 Controlled Representation Ladder</h3>
   <p>
-    Every rung feeds an identical permutation-invariant pooling layer (incorporating component concentration/dilution weights) followed by identical symmetric pair-comparison features (elementwise sum, product, and absolute difference). Both a regularized linear/XGBoost head and a shallow MLP head are evaluated per rung so a 3D gain cannot be an artifact of head capacity.
+    Every rung feeds an identical permutation-invariant pooling layer (incorporating component concentration/dilution weights) followed by identical symmetric pair-comparison features (elementwise sum, product, and absolute difference). Both a regularized linear/XGBoost head and a shallow MLP head are evaluated per rung so a representation gain cannot be an artifact of head capacity.
   </p>
   <div class="scroll">
     <table class="ladder">
@@ -221,18 +221,18 @@
         </tr>
         <tr>
           <td>Rung 1</td>
-          <td>Canonical SMILES strings (pretrained chemical transformer)</td>
+          <td>Canonical/isomeric SMILES strings (sequence encoder)</td>
           <td>Flat 1D sequence baseline</td>
         </tr>
         <tr>
           <td>Rung 2</td>
           <td>2D molecular graph (MPNN / GINE architecture)</td>
-          <td>Current topological state-of-the-art paradigm</td>
+          <td>Current topological baseline (POMMix / AROMMA paradigm)</td>
         </tr>
         <tr class="highlight">
           <td>Rung 3</td>
           <td>3D conformer-aware E(3)-equivariant GNN (e.g., EGNN / PaiNN), matched budget</td>
-          <td><strong>Primary test:</strong> isolates true 3D atomic geometry</td>
+          <td><strong>Primary test:</strong> isolates 3D atomic conformer geometry</td>
         </tr>
         <tr>
           <td>Side Arm</td>
@@ -250,14 +250,15 @@
   <ul>
     <li><strong>Split A (Primary — Unseen Compositions):</strong> Held-out mixtures built from training-set mono-molecules, constrained by a maximum Jaccard component-overlap threshold (&le; <span class="blank">0.5</span>) against any training mixture to prevent near-duplicate leakage.</li>
     <li><strong>Split B (Unseen Molecules):</strong> Group-split by dominant molecular scaffold so test mixtures contain novel odorants absent from training.</li>
-    <li><strong>Split C (Extrapolated Complexity):</strong> Train on low-order mixtures (2–3 components) and evaluate on higher-order mixtures (&ge; 5 components) to test compositional scaling.</li>
+    <li><strong>Split C (Extrapolated Complexity):</strong> Train on low-order mixtures (2–3 components) and evaluate on higher-order mixtures (&ge; 5 components) to test compositional scaling across mixture sizes.</li>
   </ul>
 
-  <h3>3.3 Controls &amp; Statistical Power</h3>
+  <h3>3.3 Controls, Statistical Power &amp; Methodological Limits</h3>
   <ul>
     <li><strong>Two-tier conformer protocol:</strong> Because bioactive receptor-bound conformations often differ from vacuum minima, Rung 3 pre-registers both (a) single lowest-energy conformers (ETKDGv3 + MMFF94) and (b) Boltzmann-weighted low-energy conformer ensembles (&Delta;<em>E</em> &le; 3 kcal/mol, capped at <em>k</em> = 5 conformers), under identical total parameter and tuning budgets.</li>
-    <li><strong>Geometric negative control:</strong> Rung 3 evaluated on randomized/torsion-scrambled 3D coordinates with intact atom types and bond graphs. If performance gains persist, the improvement stems from architecture or regularization rather than spatial geometry.</li>
-    <li><strong>Power &amp; minimum detectable effect (MDE):</strong> Public datasets are compact (865 labeled pairs in the POMMix compilation; 507 pairs in the DREAM merged set, where fold-to-fold Pearson spread is ~0.03–0.04). Prior to running Rung 3, we will compute Rung 2's seed-to-seed and fold-to-fold variance to establish the MDE at 80% power; if sample size limits detection to large effects (&Delta;<em>r</em> &ge; 0.05), that boundary will be stated explicitly.</li>
+    <li><strong>Geometric negative control:</strong> Rung 3 evaluated on randomized/torsion-scrambled 3D coordinates with intact atom types and bond graphs. Comparing intact 3D against torsion-scrambled 3D separates spatial geometry gains from equivariant architectural or regularization effects.</li>
+    <li><strong>Power, minimum detectable effect (MDE), &amp; effect-size bands:</strong> Public datasets are compact (865 labeled pairs in the POMMix compilation; 507 pairs in the DREAM merged set, where fold-to-fold Pearson spread is ~0.03–0.04). Prior to running Rung 3, we will compute Rung 2's seed-to-seed and fold-to-fold variance to establish the MDE at 80% power, and evaluate gains against pre-registered effect-size bands: <code>&Delta;r &lt; 0.02</code> (practically equivalent), <code>0.02&ndash;0.05</code> (small / within typical CV spread), <code>0.05&ndash;0.10</code> (moderate), and <code>&gt; 0.10</code> (large).</li>
+    <li><strong>Scope &amp; interpretability limits:</strong> Two biological and physical boundaries govern interpretation: (1) free-space conformers are approximations rather than guaranteed receptor-bound poses, and (2) the target variable is human perceptual mixture similarity rather than direct receptor occupancy. Downstream receptor dynamics, neural coding, and psychophysical scaling can compress molecular-level geometric information; a null result therefore indicates no recoverable 3D advantage on perceptual mixture benchmarks under these controls rather than an absence of 3D steric recognition at the receptor.</li>
     <li><strong>Compute &amp; hyperparameter budget log:</strong> HPO trial counts, search spaces, and wall-clock GPU budgets are fixed and logged identically across Rungs 0–3 prior to execution.</li>
   </ul>
 
@@ -275,12 +276,12 @@
         <tr>
           <td><strong>K1</strong></td>
           <td>On Split A, the lower bound of the paired-bootstrap 95% confidence interval for (Rung 3 &minus; best of Rungs 0–2) fails to exceed <span class="blank">&delta;</span> (set above Rung 2's cross-validation spread, ~0.03–0.04 Pearson <em>r</em>).</td>
-          <td>Withdraw the 3D-advantage hypothesis and publish the bounded null result.</td>
+          <td>Withdraw the 3D-advantage claim on Split A and report the bounded null result (while still reporting Splits B and C per protocol).</td>
         </tr>
         <tr>
           <td><strong>K2</strong></td>
           <td>The torsion-scrambled negative control retains &ge; <span class="blank">&nbsp;%&nbsp;</span> of Rung 3's apparent gain over Rung 2.</td>
-          <td>Attribute the gain to architectural/regularization effects rather than 3D geometry.</td>
+          <td>Attribute the gain to architectural or regularization effects rather than 3D conformer geometry.</td>
         </tr>
         <tr>
           <td><strong>K3</strong></td>
@@ -293,9 +294,10 @@
 
   <h2>5. Host Laboratory Alignment &amp; Resources</h2>
   <ul>
-    <li><strong>Data &amp; psychophysics expertise:</strong> Access to internal or collaborative human olfactory mixture similarity ratings, dilution protocols, and perceptual scaling advice (e.g., handling vapor-pressure vs. liquid-phase concentration).</li>
-    <li><strong>Compute:</strong> Moderate GPU allocation for conformer generation, DFT/semi-empirical spectra calculation (Side Arm), and equivariant GNN training across matched hyperparameter sweeps.</li>
-    <li><strong>Optional longer-term outlook (optics-enabled hosts only):</strong> Only if the Side Arm clears K3—demonstrating that molecular spectra carry compositional information beyond 2D graphs—a follow-on phase could test whether passive optical scattering in disordered media can serve as a low-power physical projection stage for spectroscopic mixture classification.</li>
+    <li><strong>Psychophysics, dilution &amp; scaling expertise:</strong> Collaboration on human olfactory mixture similarity protocols, perceptual scaling, and physicochemical confound handling (e.g., vapor-pressure vs. liquid-phase concentration weighting across components).</li>
+    <li><strong>Mixture data &amp; targeted data collection:</strong> Access to internal or collaborative mixture similarity ratings, with the option to collect targeted additional ratings if pre-experiment power analysis shows public datasets are underpowered for a plausible effect size.</li>
+    <li><strong>Compute:</strong> Moderate GPU allocation for conformer generation, semi-empirical/DFT spectra calculation (Side Arm), and equivariant GNN training across matched hyperparameter sweeps.</li>
+    <li><strong>Optional longer-term outlook (optics-enabled hosts only):</strong> Only if the Side Arm clears K3—demonstrating that molecular spectra carry compositional information beyond 2D graphs—a follow-on phase could test whether passive optical scattering in disordered media can serve as a physical projection stage for spectroscopic mixture classification.</li>
   </ul>
 
   <h2>References</h2>
@@ -315,4 +317,3 @@
 </main>
 </body>
 </html>
-
