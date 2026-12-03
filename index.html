@@ -3,673 +3,316 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Three-Dimensional Information: Olfaction as a Test Case for Compositional Representation</title>
-<meta name="description" content="Work-in-progress research proposal: when does 3D geometry support composition better than flat tokens? Olfaction as the test case.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
+<title>Does 3D Molecular Geometry Improve Out-of-Distribution Odor Mixture Prediction? A Pre-Registered Benchmark</title>
 <style>
   :root {
-    --bg: #F7F8F6;
-    --ink: #1E2422;
-    --muted: #5A6460;
-    --rule: #D5DAD6;
-    --green: #2F6B5E;
-    --green-tint: #E3EEEA;
-    --amber: #8A5F0E;
-    --amber-tint: #F6EEDC;
-    --serif: "Literata", Georgia, "Times New Roman", serif;
+    --bg: #f8f9fa;
+    --ink: #161b22;
+    --mute: #4b5563;
+    --line: #d0d7de;
+    --acc: #1b5e7a;
+    --wash: #eef3f7;
+    --warn: #8a3b12;
+    --warn-bg: #fdf6f2;
+    color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #161A19;
-      --ink: #E4E9E6;
-      --muted: #A3ADA8;
-      --rule: #343B38;
-      --green: #7FBFAE;
-      --green-tint: #1F2D29;
-      --amber: #E2B866;
-      --amber-tint: #2C2618;
+      --bg: #0f1318;
+      --ink: #e6edf3;
+      --mute: #9ea7b3;
+      --line: #2b323b;
+      --acc: #6cb6d1;
+      --wash: #161d26;
+      --warn: #e09f79;
+      --warn-bg: #221712;
     }
   }
   * { box-sizing: border-box; }
-  html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+  html { font-size: 100%; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: var(--serif);
-    font-size: 1.0625rem;
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 1.05rem;
     line-height: 1.65;
   }
   main {
-    max-width: 42rem;
+    max-width: 48rem;
     margin: 0 auto;
-    padding: 3.5rem 1.25rem 5rem;
+    padding: 2.5rem 1.4rem 4.5rem;
+  }
+  h1, h2, h3, .sans {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   }
   h1 {
-    font-size: clamp(1.75rem, 5vw, 2.5rem);
-    line-height: 1.15;
-    font-weight: 700;
-    margin: 0 0 0.75rem;
-    letter-spacing: -0.01em;
+    font-size: 1.85rem;
+    line-height: 1.22;
+    margin: 0.4rem 0 1rem;
+    letter-spacing: -0.015em;
   }
   h2 {
-    font-size: 1.4rem;
-    line-height: 1.25;
-    font-weight: 600;
-    margin: 3rem 0 0.75rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--rule);
+    font-size: 1.25rem;
+    margin: 2.6rem 0 0.7rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
   }
   h3 {
-    font-size: 1.125rem;
+    font-size: 1.02rem;
+    margin: 1.5rem 0 0.35rem;
+    color: var(--ink);
+  }
+  p {
+    margin: 0.75rem 0;
+    max-width: 44rem;
+  }
+  .meta-tag {
+    font-size: 0.85rem;
     font-weight: 600;
-    margin: 2rem 0 0.5rem;
-  }
-  p { margin: 0 0 1rem; }
-  a { color: var(--green); text-underline-offset: 0.15em; }
-  a:focus-visible, summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
-  .byline { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
-  .status {
-    border-left: 4px solid var(--green);
-    background: var(--green-tint);
-    padding: 1rem 1.25rem;
-    margin: 0 0 2rem;
-  }
-  .status p { margin: 0; }
-  ul, ol { padding-left: 1.4rem; margin: 0 0 1rem; }
-  li { margin-bottom: 0.4rem; }
-  .tests { list-style: none; padding: 0; counter-reset: test; }
-  .tests li {
-    counter-increment: test;
-    position: relative;
-    padding: 0.75rem 0 0.75rem 2.75rem;
-    border-top: 1px solid var(--rule);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--acc);
     margin: 0;
   }
-  .tests li:last-child { border-bottom: 1px solid var(--rule); }
-  .tests li::before {
-    content: counter(test);
-    position: absolute;
-    left: 0.25rem;
-    top: 0.6rem;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--green);
-    line-height: 1.2;
+  .callout {
+    border-left: 4px solid var(--warn);
+    background: var(--warn-bg);
+    padding: 0.85rem 1.1rem;
+    margin: 1.1rem 0 1.6rem;
+    font-size: 0.96rem;
   }
-  .table-wrap { overflow-x: auto; margin: 0 0 1.25rem; }
+  .callout strong { color: var(--warn); }
+  .lede {
+    font-size: 1.12rem;
+    line-height: 1.6;
+  }
+  .scroll {
+    overflow-x: auto;
+    margin: 1.1rem 0;
+  }
   table {
     border-collapse: collapse;
     width: 100%;
-    font-size: 0.9rem;
-    line-height: 1.45;
-    font-variant-numeric: tabular-nums;
-    min-width: 34rem;
+    min-width: 36rem;
+    font-size: 0.93rem;
+    line-height: 1.48;
   }
   th, td {
     text-align: left;
     vertical-align: top;
-    padding: 0.55rem 0.6rem;
-    border-bottom: 1px solid var(--rule);
+    padding: 0.6rem 0.7rem;
+    border-bottom: 1px solid var(--line);
   }
-  th { font-weight: 600; border-bottom: 2px solid var(--ink); }
-  td:first-child, th:first-child { padding-left: 0; }
-  .unverified { color: var(--amber); }
-  .note {
-    background: var(--amber-tint);
-    border-left: 4px solid var(--amber);
-    padding: 0.75rem 1rem;
-    font-size: 0.95rem;
+  th {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--mute);
   }
-  figure { margin: 1.5rem 0; }
-  .flow .stage {
-    border: 1.25px solid var(--muted);
-    border-radius: 8px;
-    padding: 0.75rem 1rem;
+  .ladder td:first-child {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 600;
+    white-space: nowrap;
   }
-  .flow .stage p { margin: 0; }
-  .flow .stage-main { border: 2px solid var(--green); background: var(--green-tint); }
-  .flow .stage-name { font-weight: 600; }
-  .flow .quiet { color: var(--muted); font-size: 0.95rem; }
-  .flow .link, .flow .gate-line {
-    margin: 0;
-    padding: 0.6rem 0 0.6rem 1.75rem;
-    border-left: 1.25px solid var(--muted);
-    margin-left: 1.25rem;
-    color: var(--muted);
-    font-size: 0.95rem;
+  tr.highlight td {
+    background: var(--wash);
+    border-left: 4px solid var(--acc);
   }
-  .flow .gate-line { color: var(--ink); }
-  .flow .diamond {
+  tr.highlight td:first-child {
+    color: var(--acc);
+  }
+  .blank {
     display: inline-block;
-    width: 0.7rem;
-    height: 0.7rem;
-    background: var(--green-tint);
-    border: 2px solid var(--green);
-    transform: rotate(45deg);
-    margin: 0 0.6rem 0 -2.2rem;
-    vertical-align: 0.05em;
+    min-width: 3rem;
+    border-bottom: 2px solid var(--acc);
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    color: var(--acc);
   }
-  .flow .baseline {
-    margin: 0.75rem 0 0;
-    padding: 0.5rem 0.75rem;
-    border: 1.25px dashed var(--muted);
-    border-radius: 8px;
-    color: var(--muted);
-    font-size: 0.95rem;
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.88em;
+    background: var(--wash);
+    padding: 0.1rem 0.3rem;
+    border-radius: 3px;
   }
-  figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 0.75rem; }
-  .checklist { list-style: none; padding-left: 0; }
-  .checklist li { padding-left: 1.6rem; position: relative; }
-  .checklist li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.45em;
-    width: 0.8rem;
-    height: 0.8rem;
-    border: 1.5px solid var(--muted);
+  ul, ol {
+    padding-left: 1.25rem;
   }
-  .checklist li.done::before { background: var(--green); border-color: var(--green); }
-  .checklist li.done { color: var(--muted); }
-  .sources li { font-size: 0.95rem; }
-  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.85rem; }
-  @media (max-width: 30rem) {
-    body { font-size: 1rem; }
-    main { padding-top: 2rem; }
-    table { font-size: 0.85rem; }
+  li {
+    margin: 0.38rem 0;
+  }
+  .small {
+    font-size: 0.9rem;
+    color: var(--mute);
+  }
+  .refs li {
+    font-size: 0.92rem;
+    margin-bottom: 0.5rem;
+  }
+  footer {
+    margin-top: 3.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
   }
 </style>
 </head>
 <body>
 <main>
+  <p class="sans meta-tag">Postdoctoral Research Proposal · Pre-Registered Protocol Draft</p>
+  <h1>Does 3D molecular geometry improve out-of-distribution odor mixture prediction?</h1>
 
-<h1>Three-Dimensional Information: Olfaction as a Test Case for Compositional Representation</h1>
-<p class="byline">October 14, 2026</p>
+  <div class="callout">
+    <strong>Pre-registration status:</strong> Protocol draft for discussion with a prospective host laboratory. No experiments have been run. Thresholds marked <span class="blank">&nbsp;&nbsp;&nbsp;</span> will be locked in an open pre-registration (OSF/GitHub) with the host prior to touching held-out test partitions.
+  </div>
 
-<div class="status" role="note">
-<p><strong>Status: work in progress.</strong> This is a curiosity-driven research proposal, not a report of results. No experiments have been run. The background, prior-art and data sections come from a literature check and are meant to show the question is open and testable, not that it has been answered. Kill conditions are pre-committed so the idea can fail cleanly.</p>
-</div>
-<h2 id="summary">Summary</h2>
-<p>This proposal asks when explicitly geometric information supports compositional representation better than flattened symbolic encodings such as text tokens. Bits and bytes measure quantity, and tokens are the flat units current language models read in sequence; this study tests whether 3D geometry adds something those flat units lose, in one contained domain. Smell is the test case because nature already maps 3D molecular shape to patterns across hundreds of receptors, real odors are mixtures, and published 3D odor models exist to serve as templates. The broader motivation is whether geometry could act as a unit of meaning; the study does not test that directly, only whether and where geometry composes better. The ask is a small, staged computational study on public data with pre-committed kill conditions at each stage; mapping where geometry helps is a useful result even if most phases fail.</p>
-<h2 id="problem">Problem</h2>
-<p>Current AI mostly takes in meaning through flat input units. A language model reads tokens in sequence; its internal representations are high-dimensional and geometric, and molecular graph networks already preserve connectivity. What stays flat is the input unit itself, which for physical things with shape leaves the model to learn structure such as the fact that a rotated molecule is the same molecule. Whether a geometric input unit adds anything once strong 2D baselines are accounted for is an open question, and it needs a domain with real data and a biological reference to test against.</p>
-<p>Smell supplies that domain. It is a combinatorial code: humans have roughly 400 odorant receptor genes, one molecule activates a pattern across many receptors, and real odors are mixtures. Meaning lives in the pattern, not in any single signal.</p>
-<p>Current gaps (citations checked against sources; see <a href="#sources">Sources</a>):</p>
-<ul>
-<li><strong>Molecule to percept</strong> is partly solved. A 2023 graph-neural-network "principal odor map" (Lee et al., <em>Science</em>) matched a trained panel's mean odor profile more closely than the median panelist did, on 400 out-of-sample odorants, but it skips the receptor step.</li>
-<li><strong>Receptor structure</strong> is thin. The first active-state structure of a human odorant receptor bound to an odorant appeared in 2023: OR51E2 bound to propionate, by cryo-EM at 3.1 Å (Billesbølle et al., <em>Nature</em>). Since then, most structural progress (2023–2026) has come from engineered consensus receptors that stand in for whole subfamilies, so the large majority of the roughly 400 native receptors still lack their own experimental structure.</li>
-<li><strong>Receptor to response</strong> is modeled mainly in animal neuroscience, with little machine-readable linkage to molecular features.</li>
-<li><strong>Flat encodings persist.</strong> Many pipelines feed molecules in as SMILES text strings, which encode connectivity and, in isomeric form, stereochemistry, but not 3D conformation.</li>
-</ul>
-<h3 id="two-routes-to-dimensional-information">Three routes to dimensional information</h3>
-<p>Vision, echolocation and smell reach dimensional information by different routes, and this study tests only one of them.</p>
-<ul>
-<li><strong>Vision reconstructs geometry.</strong> The retina is a curved sheet, and the brain infers depth from cues such as the difference between the two eyes' views, motion and shading. The retina also compresses early: an average of about 92 million rods and 4.6 million cones per retina (Curcio et al., 1990, from eight retinas) converge onto roughly a million ganglion-cell fibers per eye, the ganglion figure coming from secondary sources.</li>
-<li><strong>Echolocation reconstructs geometry from time.</strong> Bats and toothed whales send out sound and read the returning echoes. In many bat species, auditory-cortex neurons tuned to specific echo delays are arranged as a map of target distance, though these maps can be blurry and some species lack them. Whether dolphins form shape representations shared across senses is debated: a dolphin matched objects between echolocation and vision almost immediately (Pack &amp; Herman, 1995), while a later study found shape hard to access through echolocation alone (Harley et al., 2013).</li>
-<li><strong>Smell encodes geometry in the stimulus.</strong> The molecule's shape is three-dimensional, and the olfactory bulb maps receptor inputs spatially, but the brain does not reconstruct the molecule's geometry; meaning sits in which combination of receptors responds.</li>
-</ul>
-<p>This proposal tests encoded geometry. Vision and echolocation, which reconstruct geometry, are candidate later test cases and are out of scope here.</p>
-<h2 id="approach">Approach</h2>
-<p>The study takes a published 3D odor model as its template and tests where its geometric representation composes and reads out better than flattened encodings. Smell runs through three layers, and each passes a pattern rather than a word to the next.</p>
-<figure class="flow" aria-label="Representation stack: three layers, with the direct molecule-to-readout shortcut as the baseline">
-  <div class="stage"><p class="stage-name">1 · Molecule geometry</p><p>Atoms and bonds as a graph with 3D coordinates</p><p class="quiet">Rotation-invariant, in place of flat SMILES strings</p></div>
-  <p class="link">passes a 3D molecular graph</p>
-  <div class="stage"><p class="stage-name">2 · Receptor activation</p><p>Predicted response across roughly 400 receptor types</p><p class="quiet">A combinatorial pattern, not a single label</p></div>
-  <p class="link">passes a multi-receptor activation pattern</p>
-  <div class="stage stage-main"><p class="stage-name">3 · Readout</p><p>Aversive versus benign</p><p class="quiet">Checked against held-out human pleasantness ratings</p></div>
-  <p class="baseline">Baseline: a direct shortcut from layer 1 to layer 3, skipping layer 2.</p>
-  <figcaption>Representation stack: each layer passes a pattern, not a word, to the next.</figcaption>
-</figure>
-<p>The template is the kind of model that already exists for layer 1. DeepNose, for example, turns each molecule's 3D shape into 96 learned features that its authors compare to receptor responses. A learned embedding is not automatically compositional; the tests below decide that. The study does not try to beat these models; it asks three questions of their representation, each against the matched comparison set described below:</p>
-<ol class="tests">
-<li><strong>Information:</strong> beyond what full-strength 2D baselines already encode, including stereochemistry in isomeric SMILES, does explicit geometry add measurable predictive information?</li>
-<li><strong>Composition:</strong> can the meaning of a mixture be predicted from its parts without training on mixtures?</li>
-<li><strong>Readout:</strong> can a simple downstream judgment, such as aversive versus benign, be recovered reliably from the representation?</li>
-</ol>
-<p><strong>Scope of the claim.</strong> The tested property is composition: representations built from parts must predict untrained wholes, here held-out mixtures, better than matched baselines. Better prediction of single molecules alone does not meet that bar. Whether geometry can serve as a unit of meaning is the motivating question, not something these experiments can establish; a positive result would show a compositional advantage in one domain. One further limit: a 3D conformation is usually computed from the molecular graph, so it need not hold more information than the 2D description; if geometry helps, it is by making structure easier for a model to use. Spectra differ, because they are measured rather than derived.</p>
-<p><strong>Comparison set.</strong> Every phase compares the same five representations, trained and evaluated on the same splits, supervision and budget, with results reported across repeated splits and seeds:</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Representation</th>
-<th>What it encodes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Molecular fingerprints and standard descriptors</td>
-<td>Hand-built chemical features</td>
-</tr>
-<tr>
-<td>Isomeric SMILES, read by a competent sequence model</td>
-<td>Connectivity and stereochemistry as text</td>
-</tr>
-<tr>
-<td>2D graph network without coordinates</td>
-<td>Connectivity as a graph</td>
-</tr>
-<tr>
-<td>3D geometry-aware model (DeepNose or equivalent)</td>
-<td>Conformation and shape</td>
-</tr>
-<tr>
-<td>Vibrational or mass spectra</td>
-<td>Measured physical response of the molecule</td>
-</tr>
-</tbody>
-</table></div>
-<p>The spectra arm is cheap to add and tests a different idea of a non-token unit: one measured by an instrument rather than drawn from a known structure. Evidence on spectra for odor is mixed; one study found deep models on vibrational spectra beat earlier fingerprint results, while a direct comparison on 2,606 molecules found fingerprints performed significantly better than mass and vibrational spectra. Using spectra as data does not depend on the contested vibrational theory of olfaction, and this proposal does not endorse it.</p>
-<p>The dashed path in the diagram is the direct molecule-to-readout shortcut, one more baseline. Layer 2 stays the weakest link because receptor data is sparse; consensus-receptor structures give it modeling templates, and class I and class II receptors should be modeled separately.</p>
-<h2 id="available-data">Available data</h2>
-<p>Public data exists for layers 1 and 2, but none labels odors as dangerous for humans; the closest measured proxy is rated pleasantness.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Layer</th>
-<th>Dataset</th>
-<th>What it links</th>
-<th>Size</th>
-<th>Main limit</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1 → percept</td>
-<td>Keller &amp; Vosshall ratings (DREAM challenge)</td>
-<td>Molecule → intensity, pleasantness, 19 descriptors</td>
-<td>476 molecules, 49 raters</td>
-<td>No danger label; 19 fixed descriptors</td>
-</tr>
-<tr>
-<td>1 → percept</td>
-<td>Pyrfume archive</td>
-<td>Many odor datasets in one format</td>
-<td>More than 40 datasets</td>
-<td>Licenses differ per dataset</td>
-</tr>
-<tr>
-<td>2</td>
-<td>M2OR</td>
-<td>Molecule → receptor response, including non-responses</td>
-<td>51,395 pairs; 768 molecules; 1,246 receptor sequences</td>
-<td>Only 3,100 responsive pairs (about 6%)</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Receptor structures (see Sources)</td>
-<td>3D receptor templates</td>
-<td>1 native human structure plus engineered consensus receptors</td>
-<td>Few native structures</td>
-</tr>
-</tbody>
-</table></div>
-<p class="note">A 2025 conference abstract from the M2OR team reports that 88% of human receptors have no known activating molecule; the page could not be opened, so treat that figure as unconfirmed.</p>
-<h3 id="labeled-danger-data-from-fire-detection">Labeled danger data from fire detection</h3>
-<p>Fire-detection research supplies what the olfaction data lacks: recordings labeled as real danger versus look-alikes. These sensor arrays, like receptor arrays, must separate a threat from harmless signals that resemble it.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Dataset</th>
-<th>Channels</th>
-<th>Labels</th>
-<th>Size</th>
-<th>License</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://data.mendeley.com/datasets/yghykzm4km/1">Indoor Fire, Industrial Hall</a> (Magdeburg, 2024)</td>
-<td>CO2, CO, H2, humidity, particulates by size, temperature, VOC, UV</td>
-<td>4 fire and 8 nuisance scenarios (fog-machine smoke, welding, exhaust, deodorant and others), each repeated 3 times; fire versus non-fire</td>
-<td>248,502 rows</td>
-<td class="unverified">To check</td>
-</tr>
-<tr>
-<td><a href="https://zenodo.org/records/5643075">Smoldering Fires</a> (Solórzano et al., 2021)</td>
-<td>Gas sensor array in a 240 m³ standard fire room</td>
-<td>EN-54 smoldering fires, plastic and cable fires, nuisances such as cleaners and air fresheners</td>
-<td>115.7 MB, three campaigns over 15 months</td>
-<td>CC BY 4.0</td>
-</tr>
-</tbody>
-</table></div>
-<p>The limit is a mismatch of level. These sensors read bulk gases and particles, not individual molecules or receptor responses, so they cannot validate layers 1 and 2. They can test the method: whether richer, time-resolved representations separate danger from nuisance better than flat ones on the same channels. The Magdeburg rows are repeated readings from about 36 runs (12 scenarios, 3 repetitions each), not independent trials, so any split must be by run or campaign, never by row. Fire detection is a separate application; it does not validate olfactory meaning. It stays here as context for a possible separate study, not as a Phase 3 target.</p>
-<h2 id="phased-plan">Phased plan</h2>
-<p>Three phases run in order, each ending at a go/no-go gate tied to a kill condition below.</p>
-<figure class="flow" aria-label="Three phases in order, each ending at a go/no-go gate">
-  <div class="stage"><p class="stage-name">Phase 1 · Information</p><p>3D vs matched baselines: 2D graph, SMILES, spectra</p></div>
-  <p class="gate-line"><span class="diamond" aria-hidden="true"></span>Gate: adds what 2D lacks</p>
-  <div class="stage"><p class="stage-name">Phase 2 · Composition</p><p>Predict mixtures from parts, without mixture training</p></div>
-  <p class="gate-line"><span class="diamond" aria-hidden="true"></span>Gate: beats best baseline</p>
-  <div class="stage"><p class="stage-name">Phase 3 · Readout</p><p>Recover aversive vs benign from pleasantness ratings</p></div>
-  <p class="gate-line"><span class="diamond" aria-hidden="true"></span>Gate: beats best readout</p>
-  <figcaption>Three phases in order; a diamond marks each go/no-go gate.</figcaption>
-</figure>
-<p>Deliverables per phase: a held-out benchmark result, the code and data splits, and a one-page note recording pass or fail. No timeline is set yet; durations depend on dataset access.</p>
-<h2 id="prior-art-check-claim-block">Prior-art check (Claim Block)</h2>
-<p>The earlier framing, whether 3D beats 2D, is largely answered already: 3D representations match 2D graph models on general odor-descriptor prediction but do not clearly beat them; their measured gains are on stereoisomers and mixtures.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Study</th>
-<th>Representation</th>
-<th>Result against 2D graph baselines</th>
-<th>How far it was checked</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://arxiv.org/abs/2412.08747">DeepNose</a> (Shuvaev et al., preprint)</td>
-<td>3D voxel grid, rotation-equivariant CNN</td>
-<td>Leffingwell AUROC 0.911 vs 0.913 for the best graph model, statistically indistinguishable; distinguishes stereoisomers; mixtures zero-shot R = 0.40</td>
-<td>Full text read</td>
-</tr>
-<tr>
-<td>Uni-Mol2 fine-tune (Han et al., arXiv 2608.25893)</td>
-<td>Pretrained molecular foundation model</td>
-<td>Matches or exceeds OpenPOM on descriptors; better on an enantiomer test set</td>
-<td class="unverified">Secondary summary only; the PDF had no readable text</td>
-</tr>
-<tr>
-<td><a href="https://www.nature.com/articles/s41540-024-00401-0">Mol-PECO</a> (Zhang et al., 2024)</td>
-<td>Coulomb-matrix graph with positional encoding</td>
-<td>Reports beating adjacency-matrix graph networks and fingerprints</td>
-<td>Abstract and results read</td>
-</tr>
-<tr>
-<td>3D-MoLM (Li et al., ICLR 2024)</td>
-<td>3D molecular encoder feeding a language model</td>
-<td>Outperforms 1D and 2D molecule-text models on retrieval, captioning and question answering, especially for 3D-dependent properties; not tested on odor</td>
-<td>Abstract read</td>
-</tr>
-</tbody>
-</table></div>
-<p>This is why the proposal uses these models as templates rather than competitors. Their measured advantages, stereoisomers and mixtures, are what Phases 1 and 2 test against matched baselines; giving a language model a geometric input channel has itself been done (3D-MoLM). What this check did not find is a test of whether those advantages hold up as compositional advantages under matched controls; the search was not exhaustive, and it missed 3D-MoLM at first.</p>
-<p>Receptor counts differ by source: about 400 receptor genes (Billesbølle; M2OR), about 350 functional receptors (DeepNose), within roughly 1,000 OR genes of which about 60% are pseudogenes (M2OR). This proposal uses "roughly 400 receptor genes" unless stated otherwise.</p>
-<h2 id="related-branches-not-in-scope">Related branches (not in scope)</h2>
-<p>Some instruments read molecular geometry directly from a physical signal, in the way the James Webb Space Telescope identifies molecules in planetary atmospheres from absorbed starlight. They could supply a later, instrument-grounded test of the same question; they are not part of this study. The last entry is a theoretical parallel from optics rather than an instrument.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Branch</th>
-<th>What it measures</th>
-<th>Why it matters here</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Rotational (microwave) spectroscopy, including three-wave mixing</td>
-<td>Rotational constants set by the molecule's 3D mass distribution; three-wave mixing tells mirror-image molecules apart in gas-phase mixtures (Patterson et al., 2013)</td>
-<td>A measured signal carrying both shape and handedness; the same physics radio astronomy uses to identify molecules in space</td>
-</tr>
-<tr>
-<td>Ion mobility spectrometry</td>
-<td>Collision cross-section, a rotation-averaged measure of a molecule's shape</td>
-<td>The standard trace detector for explosives at airport checkpoints: a deployed, shape-based danger sensor</td>
-</tr>
-<tr>
-<td>Mass-spectra odor models (SCENT, 2026 preprint)</td>
-<td>Mass spectra aligned to structure embeddings, needing only spectra at prediction time</td>
-<td>Odor prediction from a measured signal when the molecule is unknown</td>
-</tr>
-<tr>
-<td>Phase-space description of laser pulses (Figueira, 2026)</td>
-<td>Shows that separately named pulse distortions are projections of one four-dimensional ellipsoid; each optical element is a matrix, so chained elements compose by multiplication, and phase-space volume is conserved</td>
-<td>A worked example of an exact geometric composition rule with conservation laws; it is linear and Gaussian only, so it sets a benchmark rather than evidence, since odor mixtures can mask or create new percepts</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="risks-limits-and-kill-conditions">Risks, limits and kill conditions</h2>
-<p>The main risk is that geometry adds complexity without adding predictive power. Each phase therefore ends with a pre-committed test; failing it stops that line rather than prompting a rescue. A failure still records where geometry does not help, which is part of the intended result.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Phase</th>
-<th>Kill condition (pre-committed)</th>
-<th>Why it matters</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>1</td>
-<td>On a predefined benchmark, the 3D representation's held-out score does not exceed the best matched 2D baseline (isomeric SMILES or graph) by a preset margin, with the confidence interval across splits and seeds excluding zero. Benchmark, metric and margin are fixed before training; any stereoisomer pairs used must have verified perceptual differences</td>
-<td>If geometry adds nothing beyond full-strength 2D inputs, the premise fails at its cheapest test</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Mixture predictions composed from component representations do not beat the best matched baseline on held-out mixtures whose component combinations never appear in training</td>
-<td>Composition is the property the study is built to test</td>
-</tr>
-<tr>
-<td>3</td>
-<td>Readout of human aversiveness (rated pleasantness) from the geometric representation does not beat the same readout from the best matched baseline</td>
-<td>If meaning cannot be read back out better, the unit has no practical advantage</td>
-</tr>
-</tbody>
-</table></div>
-<p>Known limits:</p>
-<ul>
-<li>Public receptor-activation data is thin: the largest curated set has about 6% responsive pairs across 768 molecules, so coverage bias is likely. Its non-responses are experimentally tested, not missing data, but results depend on assay conditions, which the database itself records.</li>
-<li>"Danger" labels exist in no public human dataset found; the closest measured proxy is rated pleasantness, so Phase 3 tests aversiveness, not danger.</li>
-<li>Binding energetics are quantum-chemical; this study uses classical approximations and does not claim to resolve them.</li>
-</ul>
-<h2 id="open-questions-and-next-steps">Open questions and next steps</h2>
-<p>The first decision is scope: a computational feasibility study only, or one that seeks a wet-lab collaborator later.</p>
-<ul class="checklist">
-<li class="done">Phase 3 target decided: human aversiveness, from rated pleasantness in the Keller &amp; Vosshall data</li>
-<li>Check license and access terms for each dataset in Available data</li>
-<li>Run a full Protein Data Bank count of native versus consensus odorant receptor structures</li>
-<li>Check whether DeepNose or another 3D odor model releases code and trained weights</li>
-<li>Specify each model in the comparison set, matched in data, splits and budget</li>
-<li>Confirm access to the DREAM olfactory mixture data for Phase 2</li>
-<li>Fix the Phase 1 benchmark, metric and margin before training</li>
-<li>Assemble stereoisomer pairs with documented perceptual differences, if Phase 1 uses them</li>
-<li>Decide whether to add a structural-alphabet arm: flat tokens whose letters stand for local 3D shapes, such as the 3Di alphabet used for protein structure search (reference to confirm)</li>
-<li>Define held-out splits for molecules and receptors before training anything</li>
-<li>Decide whether physical wave-based substrates (optical or quantum reservoirs) belong in a later phase or a separate proposal</li>
-</ul>
-<h2 id="revision-log">Revision log</h2>
-<p>Claims are tombstoned here rather than silently corrected, so readers can see what changed and why. Entries are in session order.</p>
-<h3 id="withdrawn-or-corrected-claims">Withdrawn or corrected claims</h3>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Original claim</th>
-<th>Status</th>
-<th>Reason</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>The study models olfactory danger signals (first title: "From Molecule to Alarm")</td>
-<td>Withdrawn</td>
-<td>No public human dataset labels odors as dangerous; Phase 3 now reads out rated pleasantness</td>
-</tr>
-<tr>
-<td>Phase 1: 3D beats 2D on held-out odor descriptors</td>
-<td>Withdrawn</td>
-<td>Prior art shows parity (DeepNose AUROC 0.911 vs 0.913 for the best graph model)</td>
-</tr>
-<tr>
-<td>Phase 1: geometry keeps distinctions flat units lose, such as mirror-image molecules</td>
-<td>Withdrawn</td>
-<td>Isomeric SMILES already encodes stereochemistry; raised in external review</td>
-</tr>
-<tr>
-<td>Geometry as a unit of meaning is the tested claim</td>
-<td>Demoted to motivation</td>
-<td>The experiments test composition, not meaning</td>
-</tr>
-<tr>
-<td>Fire-versus-nuisance data as a Phase 3 target</td>
-<td>Demoted to context</td>
-<td>Sensor channels are bulk gases, not molecules; a separate application</td>
-</tr>
-<tr>
-<td>The brain keeps no spatial map of the odor</td>
-<td>Corrected</td>
-<td>The olfactory bulb maps receptor inputs spatially; what is absent is reconstruction of the molecule's geometry</td>
-</tr>
-<tr>
-<td>OR51E2 described as "activated by an odorant"</td>
-<td>Reworded</td>
-<td>Now "active-state structure bound to an odorant," matching the paper</td>
-</tr>
-<tr>
-<td>Retina: 90–120 million rods and 4.6–7 million cones, from tertiary sources</td>
-<td>Corrected</td>
-<td>Replaced with Curcio et al. (1990) averages; ganglion-cell count still unverified</td>
-</tr>
-<tr>
-<td>Most native odorant receptors lack structures (unqualified)</td>
-<td>Narrowed</td>
-<td>Recent progress comes mainly from engineered consensus receptors</td>
-</tr>
-<tr>
-<td>Current AI reads meaning through flat units</td>
-<td>Corrected</td>
-<td>Internal representations are high-dimensional and geometric; only input and output units are flat. Corrected in an earlier revision without being logged</td>
-</tr>
-<tr>
-<td>No prior work gives a language model geometric molecular input (implied by early drafts)</td>
-<td>Withdrawn</td>
-<td>3D-MoLM (2024) already does this; novelty now rests on the composition test</td>
-</tr>
-</tbody>
-</table></div>
-<h3 id="external-reviews">External reviews</h3>
-<p>All reviews so far are by language models and are treated as one correlated signal; no human expert has reviewed the proposal.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Reviewer</th>
-<th>Version reviewed</th>
-<th>Adopted</th>
-<th>Errors found in the review</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>ChatGPT</td>
-<td>Before the comparison set and statistical kill conditions</td>
-<td>Matched baselines, isomeric-SMILES point, statistical kill conditions, single Phase 3 target, run-level splits for fire data</td>
-<td>Called OR51E2's active state unsupported; called M2OR non-responses untested</td>
-</tr>
-<tr>
-<td>Copilot</td>
-<td>Revised version</td>
-<td>Reframed question: when geometry supports composition better than flat encodings</td>
-<td>Inflated praise and unanchored scores</td>
-</tr>
-<tr>
-<td>Kimi</td>
-<td>Revised version</td>
-<td>Pending decision</td>
-<td>Reversed the 88% figure ("deorphanized"); stated mixture receptor responses as governed by competitive agonism more firmly than the literature supports</td>
-</tr>
-</tbody>
-</table></div>
-<p>Pending from the Kimi review: demote Phase 1 to a parity gate; pre-commit how a Phase 2 null is interpreted (non-compositional representation versus configural perception); component-disjoint splits with error reported by mixture size; rename Phase 3 as a pleasantness readout tested across structurally different molecules; move out-of-scope material to a notes file; decide whether the receptor layer becomes the centerpiece. Two factual checks come first: whether the spectra datasets are measured or computed, and whether receptor responses to mixtures exist in usable quantity.</p>
-<h2 id="sources">Sources</h2>
-<ul class="sources">
-<li>Lee, B. K. et al. (2023). <a href="https://reading-9.eprints-hosting.org/113304">A principal odor map unifies diverse tasks in olfactory perception</a>. <em>Science</em> 381(6661), 999–1006. DOI 10.1126/science.ade4401.</li>
-<li>Billesbølle, C. B. et al. (2023). <a href="https://www.rcsb.org/structure/8F76">Structural basis of odorant recognition by a human odorant receptor</a>. <em>Nature</em> 615, 742–749. DOI 10.1038/s41586-023-05798-y. Also the source for the figure of approximately 400 human odorant receptors.</li>
-<li>Choi, C. et al. (2023). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10703812">Understanding the molecular mechanisms of odorant binding and activation of the human OR52 family</a>. <em>Nature Communications</em> 14, 8105.</li>
-<li>de March, C. A. et al. (2024). <a href="https://pdbj.org/mine/summary/8uy0">Engineered odorant receptors illuminate the basis of odour discrimination</a>. <em>Nature</em> 635, 499–508.</li>
-<li>Wang, T. et al. (2026). <a href="https://www.rcsb.org/structure/9LDZ">Structural decoding of reversible covalent linkage of odorants in human olfactory receptor OR6A2</a>. <em>Cell</em> 189, 1451.</li>
-<li>Lalis, M. et al. (2024). <a href="https://academic.oup.com/nar/article/52/D1/D1370/7327067">M2OR: a database of olfactory receptor–odorant pairs</a>. <em>Nucleic Acids Research</em> 52(D1), D1370–D1379.</li>
-<li>Keller, A. et al. (2017). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5455768">Predicting human olfactory perception from chemical features of odor molecules</a>. <em>Science</em> 355, 820–826. DOI 10.1126/science.aal2014.</li>
-<li>Shuvaev, S. et al. <a href="https://arxiv.org/abs/2412.08747">DeepNose: an equivariant convolutional neural network predictive of human olfactory percepts</a>. arXiv 2412.08747 (preprint).</li>
-<li>Zhang, M., Hiki, Y., Funahashi, A. &amp; Kobayashi, T. J. (2024). <a href="https://www.nature.com/articles/s41540-024-00401-0">A deep position-encoding model for predicting olfactory perception from molecular structures and electrostatics</a>. <em>npj Systems Biology and Applications</em> 10, 76. DOI 10.1038/s41540-024-00401-0.</li>
-<li>Hamel, E. A. et al. (2024). <a href="https://www.nature.com/articles/s41597-024-04051-z">Pyrfume: a window to the world's olfactory data</a>. <em>Scientific Data</em> 11, 1220. DOI 10.1038/s41597-024-04051-z. Data: <a href="https://zenodo.org/records/13820408">Pyrfume archive on Zenodo</a>.</li>
-<li>Predicting odor from vibrational spectra: a data-driven approach. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11369114/">Article</a>. <em>Scientific Reports</em> (2024); authors to confirm.</li>
-<li>Odor classification: exploring feature performance and imbalanced data learning techniques (2025). <em>PLOS ONE</em>, article 0322514 (<a href="https://ideas.repec.org/a/plo/pone00/0322514.html">record</a>).</li>
-<li>SCENT: aligning mass spectra with molecular structure for olfactory perception. arXiv 2605.27009 (preprint).</li>
-<li>Patterson, D. et al. (2013). <a href="https://arxiv.org/abs/1305.5223v1">Sensitive chiral analysis via microwave three-wave mixing</a>. <em>Physical Review Letters</em> 111, 023008.</li>
-<li>Curcio, C. A., Sloan, K. R., Kalina, R. E. &amp; Hendrickson, A. E. (1990). <a href="https://pubmed.ncbi.nlm.nih.gov/2324310/">Human photoreceptor topography</a>. <em>Journal of Comparative Neurology</em> 292(4), 497–523. DOI 10.1002/cne.902920402.</li>
-<li>Solórzano, A. et al. (2021). Early fire detection based on gas sensor arrays: multivariate calibration and validation. <em>Sensors and Actuators B: Chemical</em> 130961. DOI 10.1016/j.snb.2021.130961. Data: <a href="https://zenodo.org/records/5643075">Smoldering Fires on Zenodo</a>.</li>
-<li>Figueira, G. (2026). <a href="https://doi.org/10.1364/OE.603702">First-order spatiotemporal couplings in ultrafast pulses: a unified phase-space description</a>. <em>Optics Express</em> 34(18), 33391–33407. DOI 10.1364/OE.603702.</li>
-<li>Li, S., Liu, Z., Luo, Y., Wang, X., He, X., Kawaguchi, K., Chua, T.-S. &amp; Tian, Q. (2024). <a href="https://arxiv.org/abs/2401.13923v2">Towards 3D molecule-text interpretation in language models</a>. <em>International Conference on Learning Representations (ICLR 2024)</em>. arXiv 2401.13923.</li>
-<li>Pack, A. A. &amp; Herman, L. M. (1995). Sensory integration in the bottlenosed dolphin: immediate recognition of complex shapes across the senses of echolocation and vision. <em>Journal of the Acoustical Society of America</em> 98, 722–733.</li>
-<li>Harley, H. E., Fellner, W. &amp; Losch, B. (2013). Dolphin echolocation is not seeing with sound. <em>Journal of the Acoustical Society of America</em> (2013); volume and pages to confirm.</li>
-<li>Hechavarría, J. C. et al. (2013). <a href="https://www.nature.com/articles/ncomms3587">Article on target-distance maps in bat auditory cortex</a>. <em>Nature Communications</em> (2013), article ncomms3587; title, authors and volume to confirm.</li>
-</ul>
-<h3 id="doi-gate-status">DOI gate status</h3>
-<p>Every reference must resolve to its claimed title and authors before this page is deployed.</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Reference</th>
-<th>Title and authors matched on an opened page</th>
-<th>Remaining action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Lee 2023; Billesbølle 2023; Choi 2023; de March 2024; Wang 2026; Lalis (M2OR) 2024; Keller 2017; Zhang (Mol-PECO) 2024; Curcio 1990; Hamel (Pyrfume) 2024; Figueira 2026 (from the full text); Li (3D-MoLM) 2024</td>
-<td>Yes</td>
-<td>Click through each DOI link once before publishing</td>
-</tr>
-<tr>
-<td>DeepNose (arXiv 2412.08747)</td>
-<td>Yes, full text</td>
-<td>Preprint; check for a published version</td>
-</tr>
-<tr>
-<td>Patterson 2013</td>
-<td class="unverified">Title and DOI yes; full author list not shown</td>
-<td>Confirm authors</td>
-</tr>
-<tr>
-<td>Solórzano 2021</td>
-<td>Yes, via the dataset record</td>
-<td>Click through the DOI</td>
-</tr>
-<tr>
-<td>Vibrational-spectra odor study (Sci. Rep. 2024); PLOS ONE 0322514; SCENT (arXiv 2605.27009)</td>
-<td class="unverified">Titles yes; authors not shown</td>
-<td>Confirm authors and DOIs</td>
-</tr>
-<tr>
-<td>Uni-Mol2 olfaction (arXiv 2608.25893)</td>
-<td class="unverified">No; PDF unreadable</td>
-<td>Open the arXiv abstract page</td>
-</tr>
-<tr>
-<td>Magdeburg fire dataset</td>
-<td>Description yes; license not shown</td>
-<td>Confirm license</td>
-</tr>
-<tr>
-<td>M2OR 88% deorphanization figure</td>
-<td class="unverified">No; page blocked</td>
-<td>Confirm or remove</td>
-</tr>
-<tr>
-<td>Retina ganglion-cell count</td>
-<td class="unverified">No; secondary pages only</td>
-<td>Open Curcio &amp; Allen (1990), J. Comp. Neurol. 300, 5–25</td>
-</tr>
-<tr>
-<td>Pack &amp; Herman 1995; Harley 2013; Hechavarría 2013</td>
-<td class="unverified">Findings yes, from abstracts and citing papers; titles and pages partly unconfirmed</td>
-<td>Confirm full titles, volumes and DOIs</td>
-</tr>
-<tr>
-<td>3Di structural alphabet (Foldseek)</td>
-<td class="unverified">No; described from general knowledge</td>
-<td>Find and confirm the primary reference</td>
-</tr>
-</tbody>
-</table></div>
+  <p class="lede">
+    Machine learning models now predict single-molecule odor descriptors reliably and are beginning to model multi-component mixtures. On single molecules, 3D equivariant models roughly match 2D molecular graphs. Yet no benchmark has cleanly isolated 3D conformer geometry from 2D graph topology under an identical mixture-aggregation architecture, matched parameter budgets, and strict mixture-level splits. This proposal sets up a falsifiable test designed so the geometry hypothesis can fail cleanly.
+  </p>
 
-<footer>
-  <p>Work in progress. Items marked in amber are not yet verified. License not yet chosen.</p>
-</footer>
+  <h2>1. Research Question &amp; Motivation</h2>
+  <p>
+    <strong>Primary question:</strong> On strictly held-out odor mixtures, does an equivariant model operating on 3D molecular conformers outperform the strongest 2D graph and physicochemical baselines when the mixture pooling function, pair-comparison head, concentration weighting, and tuning budget are held identical?
+  </p>
+  <p>
+    <strong>Why it matters:</strong> Across molecular machine learning, spatial geometry is widely assumed to carry richer inductive bias than topological graphs or flat token strings. Olfaction provides an ideal testbed: peripheral receptors recognize three-dimensional steric and electrostatic complementarity, odor coding is combinatorial, and mixture similarity requires composing unseen combinations of known and novel ligands.
+  </p>
+  <p>
+    <strong>Value of a null result:</strong> Either outcome advances the field. A statistically robust positive gain establishes that 3D conformer geometry solves compositional bottlenecks missed by 2D graphs; a bounded null result saves the community from unnecessary conformational compute and redirects mixture modeling toward receptor priors, vapor-phase thermodynamics, and concentration dynamics.
+  </p>
+  <p>
+    <strong>Evaluation regimes:</strong> We evaluate mixture composition under two complementary readouts: (1) a <em>supervised pair-comparison head</em> trained on mixture similarity labels (primary benchmark), and (2) a <em>zero-shot compositional probe</em> using frozen single-molecule representations aggregated without mixture-level supervision, preventing a high-capacity comparison MLP from masking representational differences on small datasets.
+  </p>
 
+  <h2>2. State of the Field &amp; Specific Gap</h2>
+  <ul>
+    <li><strong>2D graph mixture baselines:</strong> The Principal Odor Map (POM) established perceptual embeddings for single molecules, and <em>POMMix</em> (Tom et al., 2025) extended this to mixtures using 2D graph embeddings, attention pooling, and a symmetric similarity head. <em>AROMMA</em> (Kang et al., 2026) unified single-molecule and mixture embeddings across fragmented datasets, explicitly noting in Section 1 that incorporating 3D-aware molecular representations remains an open direction.</li>
+    <li><strong>3D &amp; physics-inspired approaches:</strong> <em>DeepNose</em> (2024) demonstrated 3D equivariant convolutions on single-molecule percepts and stereoisomers—and noted mixture extension in principle—without benchmarking held-out mixture similarity against matched 2D baselines. <em>ScentGen</em> (2026) combined 1D, 2D, and 3D (EGNN) encoders via a mixture-of-experts router for single-molecule text generation rather than isolating 3D's marginal contribution on mixtures. <em>PhysSim</em> (2026) projected molecular descriptors into an abstract latent 3D particle simulation, yielding marginal gains over attention-pooled 2D graphs without testing true atomic conformer geometry.</li>
+    <li><strong>Representation vs. head confounds:</strong> Dong, Wang, and Tewari (2026) showed that XGBoost trained on frozen 2D graph embeddings with explicit symmetric pair features matches deep end-to-end mixture models (Pearson <em>r</em> = 0.786 vs. 0.779). However, standard random splits allow identical mixtures or heavily overlapping component sets to recur across partitions, inflating apparent generalization.</li>
+  </ul>
+  <p>
+    <strong>The gap:</strong> No study has run a controlled, parameter-matched ablation swapping only molecular representation (1D &rarr; 2D &rarr; 3D) while fixing the permutation-invariant set pooling, concentration handling, comparison head, and strict out-of-distribution mixture splits.
+  </p>
+
+  <h2>3. Experimental Design</h2>
+
+  <h3>3.1 Controlled Representation Ladder</h3>
+  <p>
+    Every rung feeds an identical permutation-invariant pooling layer (incorporating component concentration/dilution weights) followed by identical symmetric pair-comparison features (elementwise sum, product, and absolute difference). Both a regularized linear/XGBoost head and a shallow MLP head are evaluated per rung so a 3D gain cannot be an artifact of head capacity.
+  </p>
+  <div class="scroll">
+    <table class="ladder">
+      <thead>
+        <tr>
+          <th>Rung</th>
+          <th>Molecular Representation</th>
+          <th>Scientific Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Rung 0</td>
+          <td>2D/3D physicochemical &amp; steric descriptors (Mordred/RDKit) + Morgan fingerprints</td>
+          <td>Strong tabular baseline; tests whether bulk steric scalars suffice</td>
+        </tr>
+        <tr>
+          <td>Rung 1</td>
+          <td>Canonical SMILES strings (pretrained chemical transformer)</td>
+          <td>Flat 1D sequence baseline</td>
+        </tr>
+        <tr>
+          <td>Rung 2</td>
+          <td>2D molecular graph (MPNN / GINE architecture)</td>
+          <td>Current topological state-of-the-art paradigm</td>
+        </tr>
+        <tr class="highlight">
+          <td>Rung 3</td>
+          <td>3D conformer-aware E(3)-equivariant GNN (e.g., EGNN / PaiNN), matched budget</td>
+          <td><strong>Primary test:</strong> isolates true 3D atomic geometry</td>
+        </tr>
+        <tr>
+          <td>Side Arm</td>
+          <td>Computed vibrational (IR) &amp; electronic absorption spectra, same pooling head</td>
+          <td>Tests whether physical spectroscopic signatures add orthogonal signal beyond 2D graphs</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>3.2 Out-of-Distribution Mixture Splits</h3>
+  <p>
+    All splits partition data strictly at the mixture level. Because published benchmarks use random cross-validation where mixture identities repeat across folds, baseline scores here are re-computed from scratch rather than compared to published <em>r</em> &approx; 0.78 numbers.
+  </p>
+  <ul>
+    <li><strong>Split A (Primary — Unseen Compositions):</strong> Held-out mixtures built from training-set mono-molecules, constrained by a maximum Jaccard component-overlap threshold (&le; <span class="blank">0.5</span>) against any training mixture to prevent near-duplicate leakage.</li>
+    <li><strong>Split B (Unseen Molecules):</strong> Group-split by dominant molecular scaffold so test mixtures contain novel odorants absent from training.</li>
+    <li><strong>Split C (Extrapolated Complexity):</strong> Train on low-order mixtures (2–3 components) and evaluate on higher-order mixtures (&ge; 5 components) to test compositional scaling.</li>
+  </ul>
+
+  <h3>3.3 Controls &amp; Statistical Power</h3>
+  <ul>
+    <li><strong>Two-tier conformer protocol:</strong> Because bioactive receptor-bound conformations often differ from vacuum minima, Rung 3 pre-registers both (a) single lowest-energy conformers (ETKDGv3 + MMFF94) and (b) Boltzmann-weighted low-energy conformer ensembles (&Delta;<em>E</em> &le; 3 kcal/mol, capped at <em>k</em> = 5 conformers), under identical total parameter and tuning budgets.</li>
+    <li><strong>Geometric negative control:</strong> Rung 3 evaluated on randomized/torsion-scrambled 3D coordinates with intact atom types and bond graphs. If performance gains persist, the improvement stems from architecture or regularization rather than spatial geometry.</li>
+    <li><strong>Power &amp; minimum detectable effect (MDE):</strong> Public datasets are compact (865 labeled pairs in the POMMix compilation; 507 pairs in the DREAM merged set, where fold-to-fold Pearson spread is ~0.03–0.04). Prior to running Rung 3, we will compute Rung 2's seed-to-seed and fold-to-fold variance to establish the MDE at 80% power; if sample size limits detection to large effects (&Delta;<em>r</em> &ge; 0.05), that boundary will be stated explicitly.</li>
+    <li><strong>Compute &amp; hyperparameter budget log:</strong> HPO trial counts, search spaces, and wall-clock GPU budgets are fixed and logged identically across Rungs 0–3 prior to execution.</li>
+  </ul>
+
+  <h2>4. Pre-Registered Kill Conditions</h2>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Falsification Criterion</th>
+          <th>Committed Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>K1</strong></td>
+          <td>On Split A, the lower bound of the paired-bootstrap 95% confidence interval for (Rung 3 &minus; best of Rungs 0–2) fails to exceed <span class="blank">&delta;</span> (set above Rung 2's cross-validation spread, ~0.03–0.04 Pearson <em>r</em>).</td>
+          <td>Withdraw the 3D-advantage hypothesis and publish the bounded null result.</td>
+        </tr>
+        <tr>
+          <td><strong>K2</strong></td>
+          <td>The torsion-scrambled negative control retains &ge; <span class="blank">&nbsp;%&nbsp;</span> of Rung 3's apparent gain over Rung 2.</td>
+          <td>Attribute the gain to architectural/regularization effects rather than 3D geometry.</td>
+        </tr>
+        <tr>
+          <td><strong>K3</strong></td>
+          <td>The computed spectra side arm improves held-out mixture correlation by less than <span class="blank">&delta;<sub>spec</sub></span> over Rung 2.</td>
+          <td>Conclude that computed vibrational/absorption spectra add no predictive value over 2D graphs; close the physical-encoding extension.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>5. Host Laboratory Alignment &amp; Resources</h2>
+  <ul>
+    <li><strong>Data &amp; psychophysics expertise:</strong> Access to internal or collaborative human olfactory mixture similarity ratings, dilution protocols, and perceptual scaling advice (e.g., handling vapor-pressure vs. liquid-phase concentration).</li>
+    <li><strong>Compute:</strong> Moderate GPU allocation for conformer generation, DFT/semi-empirical spectra calculation (Side Arm), and equivariant GNN training across matched hyperparameter sweeps.</li>
+    <li><strong>Optional longer-term outlook (optics-enabled hosts only):</strong> Only if the Side Arm clears K3—demonstrating that molecular spectra carry compositional information beyond 2D graphs—a follow-on phase could test whether passive optical scattering in disordered media can serve as a low-power physical projection stage for spectroscopic mixture classification.</li>
+  </ul>
+
+  <h2>References</h2>
+  <ol class="refs">
+    <li>Tom, G., Ser, C. T., Rajaonson, E. M., Lo, S., Park, H. S., Lee, B. K., &amp; Sanchez-Lengeling, B. (2025). Does this smell the same? Learning representations of olfactory mixtures using inductive biases (POMMix). <em>Machine Learning: Science and Technology</em>, 6(3), 035063.</li>
+    <li>Kang, D., et al. (2026). AROMMA: Unifying olfactory embeddings for single molecules and mixtures. <em>ICASSP 2026</em> / arXiv:2601.19561.</li>
+    <li>Dong, Z., Wang, Y., &amp; Tewari, A. (2026). With the right representation, classical machine learning rivals deep models for olfactory mixture similarity. arXiv:2611.19650.</li>
+    <li>DeepNose: An equivariant convolutional neural network predictive of human olfactory percepts. (2024). arXiv:2412.08747.</li>
+    <li>PhysSim: Physics-inspired latent dynamics for predicting olfactory mixture similarity. (2026). <em>Journal of Chemical Information and Modeling</em>.</li>
+    <li>ScentGen: Hierarchical multimodal olfactory semantic modeling. (2026). arXiv:2609.32291.</li>
+    <li>Satarifard, V., et al. (2025/2026). High-fidelity tuning of olfactory mixture distances in the perceptual space of smell through a community effort. <em>bioRxiv</em> 2025.12.13.694160.</li>
+  </ol>
+
+  <footer class="small">
+    Pre-registration working draft · Ready for host review and threshold commitment prior to data splitting.
+  </footer>
 </main>
 </body>
 </html>
+
